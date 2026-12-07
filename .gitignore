@@ -1,0 +1,16 @@
+# IDE files
+.idea/
+.vscode/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local virtual environments
+.venv/
+venv/
+
+# Test coverage output
+.coverage
+htmlcov/
