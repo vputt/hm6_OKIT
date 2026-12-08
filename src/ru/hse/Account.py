@@ -29,20 +29,22 @@ class Account:
             return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.withdraw(self.login, self.active_session, amount)
-        if response.code == OperationResponse.CONNECTION_ERROR:
-            return OperationResponse.CONNECTION_ERROR_RESPONSE
-        elif response.code == OperationResponse.INCORRECT_SESSION:
-            return OperationResponse.INCORRECT_SESSION_RESPONSE
-        elif response.code == OperationResponse.NOT_LOGGED:
-            return OperationResponse.NOT_LOGGED_RESPONSE
-        elif response.code == OperationResponse.NO_MONEY:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.NO_MONEY, response.body)
-        elif response.code == OperationResponse.UNDEFINED_ERROR:
+        error_responses = {
+            OperationResponse.CONNECTION_ERROR: (
+                OperationResponse.CONNECTION_ERROR_RESPONSE
+            ),
+            OperationResponse.INCORRECT_SESSION: (
+                OperationResponse.INCORRECT_SESSION_RESPONSE
+            ),
+            OperationResponse.NOT_LOGGED: (OperationResponse.NOT_LOGGED_RESPONSE),
+        }
+        if response.code in error_responses:
+            return error_responses[response.code]
+        if response.code == OperationResponse.UNDEFINED_ERROR:
             return response
-        elif response.code == OperationResponse.SUCCEED:
+        if response.code in (OperationResponse.NO_MONEY, OperationResponse.SUCCEED):
             if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.SUCCEED, response.body)
+                return OperationResponse(response.code, response.body)
 
         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
 
@@ -53,14 +55,17 @@ class Account:
             return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.deposit(self.login, self.active_session, amount)
-        if response.code == OperationResponse.CONNECTION_ERROR:
-            return OperationResponse.CONNECTION_ERROR_RESPONSE
-        elif response.code == OperationResponse.NOT_LOGGED:
-            return OperationResponse.NOT_LOGGED_RESPONSE
-            return 42
-        elif response.code == OperationResponse.UNDEFINED_ERROR:
+        error_responses = {
+            OperationResponse.CONNECTION_ERROR: (
+                OperationResponse.CONNECTION_ERROR_RESPONSE
+            ),
+            OperationResponse.NOT_LOGGED: (OperationResponse.NOT_LOGGED_RESPONSE),
+        }
+        if response.code in error_responses:
+            return error_responses[response.code]
+        if response.code == OperationResponse.UNDEFINED_ERROR:
             return response
-        elif response.code == OperationResponse.SUCCEED:
+        if response.code == OperationResponse.SUCCEED:
             if isinstance(response.body, float):
                 return OperationResponse(OperationResponse.SUCCEED, response.body)
 
@@ -73,17 +78,22 @@ class Account:
             return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.get_balance(self.login, self.active_session)
-        if response.code == OperationResponse.CONNECTION_ERROR:
-            return OperationResponse.CONNECTION_ERROR_RESPONSE
-        elif response.code == OperationResponse.NOT_LOGGED:
-            return OperationResponse.NOT_LOGGED_RESPONSE
-        elif response.code == OperationResponse.INCORRECT_SESSION:
+        error_responses = {
+            OperationResponse.CONNECTION_ERROR: (
+                OperationResponse.CONNECTION_ERROR_RESPONSE
+            ),
+            OperationResponse.NOT_LOGGED: (OperationResponse.NOT_LOGGED_RESPONSE),
+        }
+        if response.code in error_responses:
+            return error_responses[response.code]
+        if response.code == OperationResponse.INCORRECT_SESSION:
             return OperationResponse(OperationResponse.INCORRECT_SESSION)
-        elif response.code == OperationResponse.UNDEFINED_ERROR:
+        if response.code == OperationResponse.UNDEFINED_ERROR:
             return response
-        elif response.code == OperationResponse.SUCCEED:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.SUCCEED, response.body)
+        if response.code == OperationResponse.SUCCEED and isinstance(
+            response.body, float
+        ):
+            return OperationResponse(OperationResponse.SUCCEED, response.body)
 
         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
 

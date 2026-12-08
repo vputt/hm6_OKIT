@@ -30,7 +30,11 @@
 
 ### Cognitive Complexity
 
-Порог 7 превышали `Account.withdraw` (11), `Account.deposit` (8), `Account.get_balance` (9) и `OperationResponse.from_string` (8)
+До исправлений порог 7 превышали `Account.withdraw` (11), `Account.deposit` (8), `Account.get_balance` (9) и `OperationResponse.from_string` (8).
+
+В трех методах `Account` цепочки `if`/`elif` проверяли коды ответов сервера и сразу возвращали соответствующие результаты. Я заменила повторяющиеся проверки кодов на словари соответствий и оставила отдельные проверки для ошибок и успешных ответов с числовым балансом. В `OperationResponse.from_string` удалила ветку `if False`: она не могла выполниться и добавляла лишнее условие. Также вместе с разбором `Account.deposit` убран недостижимый `return 42`, стоявший после `return NOT_LOGGED_RESPONSE`.
+
+После правок Cognitive Complexity завершился с кодом `0`: функций выше порога нет. Flake8 и Black также завершились с кодом `0`. Исходный и итоговый выводы приведены в [cognitive-complexity-stage.md](cognitive-complexity-stage.md).
 
 ### Pyrefly
 
