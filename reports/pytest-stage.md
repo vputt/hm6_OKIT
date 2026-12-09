@@ -23,3 +23,15 @@
 Все 71 тест завершились успешно.
 
 Тестовый сервер создаёт файлы базы `server/accounts.*`. Они добавлены в `.gitignore`, чтобы локальные данные не попали в репозиторий.
+
+## Запуск в GitHub Actions
+
+Первый запуск с работающим workflow дошёл до pytest и завершился с кодом `1`:
+
+```text
+FAILED tests/ru/hse/client/TestServerClientSystem.py::TestServerClientSystem::test_client_register_success
+FAILED tests/ru/hse/client/TestServerClientSystem.py::TestServerClientSystem::test_client_login_success
+2 failed, 69 passed in 7.25s
+```
+
+Оба теста получили ответ `404` на запрос `/register`. Java-сервер открывает порт до того, как добавляет маршруты. Тесты проверяли только открытый порт, поэтому запрос мог прийти слишком рано. Ожидание заменено на сообщение сервера о завершении запуска, которое появляется после добавления маршрутов.

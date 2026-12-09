@@ -1,23 +1,29 @@
 import os
 import time
-import socket
 import pytest
-from subprocess import Popen, PIPE
+from subprocess import Popen, PIPE, STDOUT
 from pathlib import Path
 from random import randint
+from threading import Event, Thread
 
 from ru.hse.client.Client import Client
 
 
-def _wait_port(host: str, port: int, timeout_s: float = 10.0) -> None:
-    deadline = time.time() + timeout_s
-    while time.time() < deadline:
-        try:
-            with socket.create_connection((host, port), timeout=0.3):
-                return
-        except OSError:
-            time.sleep(0.1)
-    raise RuntimeError(f"Server did not start on {host}:{port} within {timeout_s}s")
+def _wait_server_ready(process: Popen, timeout_s: float = 12.0) -> None:
+    ready = Event()
+
+    def read_output():
+        for line in process.stdout:
+            if "Server is running on http://localhost:7000" in line:
+                ready.set()
+
+    Thread(target=read_output, daemon=True).start()
+    deadline = time.monotonic() + timeout_s
+    while not ready.wait(0.1):
+        if process.poll() is not None:
+            raise RuntimeError("Server exited before it was ready")
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Server did not become ready within 12 seconds")
 
 
 class TestServerClientSystem:
@@ -37,11 +43,11 @@ class TestServerClientSystem:
             cwd=str(server_dir),
             stdin=PIPE,
             stdout=PIPE,
-            stderr=PIPE,
+            stderr=STDOUT,
             text=True,
         )
 
-        _wait_port("127.0.0.1", 7000, timeout_s=12)
+        _wait_server_ready(process)
 
         yield "local-server"
 
