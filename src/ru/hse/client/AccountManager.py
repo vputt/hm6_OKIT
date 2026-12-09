@@ -21,7 +21,7 @@ class AccountManager:
         self.init(serv, server_accounts_data)
 
     @staticmethod
-    def get_encoded_password(password: str = "") -> Optional[str]:
+    def get_encoded_password(password: Optional[str] = None) -> Optional[str]:
         return f"encoded_{password}" if password else None
 
     def init(self, auth_source: IAuthorizationSource, data_source: IAccountDataSource):
@@ -133,7 +133,8 @@ class AccountManager:
             return None
 
     def call_register(self, login: str, password: str) -> OperationResponse:
-        assert self.server_auth_data is not None
+        if self.server_auth_data is None:
+            raise RuntimeError("Authorization source is not initialized")
         response = self.server_auth_data.register(login, password)
         if response.code == OperationResponse.SUCCEED:
             answer = response.body
@@ -159,7 +160,8 @@ class AccountManager:
         )
 
     def call_login(self, login: str, password: str) -> OperationResponse:
-        assert self.server_auth_data is not None
+        if self.server_auth_data is None:
+            raise RuntimeError("Authorization source is not initialized")
         response = self.server_auth_data.login(login, password)
         if response.code == OperationResponse.SUCCEED:
             answer = response.body
@@ -186,7 +188,8 @@ class AccountManager:
         )
 
     def call_logout(self, account: Account) -> OperationResponse:
-        assert self.server_auth_data is not None
+        if self.server_auth_data is None:
+            raise RuntimeError("Authorization source is not initialized")
         session = account.get_active_session()
         if not session:
             return OperationResponse(code=OperationResponse.NOT_LOGGED)
