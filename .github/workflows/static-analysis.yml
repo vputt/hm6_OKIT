@@ -1,0 +1,70 @@
+name: Static analysis and tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      CI_REPORT: ${{ runner.temp }}/static-analysis-report.md
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install black==26.12.0 flake8==7.5.0 flake8-cognitive-complexity==0.1.0 pyrefly==1.5.2 vulture==2.16 bandit==1.9.4
+
+      - name: Start report
+        run: printf '# Results for commit `%s`\n\n' "$GITHUB_SHA" > "$CI_REPORT"
+
+      - name: Black
+        run: python ci/run_check.py Black python -m black --check --diff --workers 1 src tests
+
+      - name: Flake8
+        run: python ci/run_check.py Flake8 python -m flake8 --extend-ignore=CCR001 src
+
+      - name: Cognitive Complexity
+        run: python ci/run_check.py "Cognitive Complexity" python -m flake8 --max-cognitive-complexity=7 --select=CCR001 src
+
+      - name: Pyrefly
+        run: python ci/run_check.py Pyrefly python -m pyrefly check
+
+      - name: Vulture
+        run: python ci/run_check.py Vulture python -m vulture src vulture_whitelist.py
+
+      - name: Bandit
+        run: python ci/run_check.py Bandit python -m bandit -r src
+
+      - name: pytest
+        run: python ci/run_check.py pytest python -m pytest -q
+
+      - name: Publish report
+        if: always()
+        run: |
+          if [ -f "$CI_REPORT" ]; then
+            cat "$CI_REPORT" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: static-analysis-report
+          path: ${{ runner.temp }}/static-analysis-report.md
+          if-no-files-found: warn

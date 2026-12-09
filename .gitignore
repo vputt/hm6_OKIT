@@ -14,3 +14,6 @@ venv/
 # Test coverage output
 .coverage
 htmlcov/
+
+# Local HSQL database files created by integration tests
+/server/accounts.*
